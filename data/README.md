@@ -80,13 +80,24 @@ The converter reconciles the source's inconsistencies with the conventions used 
 | `NO MID SEM` / `NO COMPRE` | empty date (the literal never appears in `timetable.csv`) |
 | `TBA` | `TBA` (kept — it's a real value) |
 | `BETWEEN 04:00 PM - 07:00 PM` | `04:00 PM - 07:00 PM` |
-| `14/12/2026 (FN)` | date `14/12/2026, Mon` + time `(FN)` |
+| `14/12/2026 (FN)` / `14/12/26 (FN)` | date `14/12/2026, Mon` + time `(FN)` |
+| `30/11/26 (FN)-9.30 AM to 12.30 PM` (a one-off time in the date cell) | date `30/11/2026, Mon` + time `09:30 AM - 12:30 PM` |
 | a course number wrapped over two lines | rejoined (`BITS F463/ BITS U463`) |
-| columns we don't store (instructor, com code, remarks) | dropped |
+| a title wrapped over two lines, even when the extra line sits *above* the course number | rejoined, on the right course |
+| `BITS F240(RMIT)` alongside `BITS F240` (a variant for a subset of students) | variant dropped, main row kept |
+| columns we don't store (`IC (Prof.)`, instructor, com code, remarks, a separate day column) | dropped |
 
-Header wording is matched loosely, so `MIDSEM DATE`, `MIDSEM DATE,DAY` and
-`MID SEM DATE & DAY` are all understood, and any unrecognised column is ignored rather than
-treated as an error.
+Header wording is matched loosely, so `MIDSEM DATE`, `MIDSEM DATE,DAY`, `MID SEM DATE & DAY` and
+`COMPRE DATE` are all understood — including a header stacked over several lines with a session
+legend in it (`COMPRE DATE` / `FN: 10 AM to 1 PM ,` / `AN: 2 PM to 5 PM`). Any unrecognised column
+is ignored rather than treated as an error. If the legend gives a session different hours than
+the app assumes (FN 10 AM–1 PM, AN 2 PM–5 PM), those hours are written out in full instead of
+`(FN)`/`(AN)`.
+
+Where the PDF rules every row (most do — they're exported from a spreadsheet), rows are grouped by
+those rules, which keeps wrapped cells with the right course whichever way they're aligned.
+Without row rules it falls back to "a line with no course number continues the course above",
+which is only right for top-aligned cells — the report says which was used.
 
 It prints a report of everything it normalised, plus warnings for anything it could not parse, a
 weekday that disagrees with its date, duplicate course numbers, and notes it had to drop from a
